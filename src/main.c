@@ -22,6 +22,10 @@
 #endif
 
 #include "libscreenshooter.h"
+#ifdef ENABLE_SNIPING
+#include "screenshooter-snip.h"
+#include "screenshooter-record.h"
+#endif
 #include <glib.h>
 #include <stdlib.h>
 
@@ -29,6 +33,7 @@
 
 /* Set default values for cli args */
 gboolean version = FALSE;
+gboolean snip = FALSE;
 gboolean window = FALSE;
 gboolean region = FALSE;
 gboolean fullscreen = FALSE;
@@ -103,6 +108,13 @@ static GOptionEntry entries[] =
     N_("Take a screenshot of the active window"),
     NULL
   },
+#ifdef ENABLE_SNIPING
+  {
+    "snip", 0, G_OPTION_FLAG_IN_MAIN, G_OPTION_ARG_NONE, &snip,
+    N_("Show a Snipping Tool like toolbar and save and copy the result"),
+    NULL
+  },
+#endif
   {
     "supported-formats", 0, G_OPTION_FLAG_IN_MAIN, G_OPTION_ARG_NONE, &supported_formats,
     N_("Lists supported image formats, results can vary depending on installed pixbuf loaders"),
@@ -203,9 +215,9 @@ int main (int argc, char **argv)
     }
   if (clipboard && !(fullscreen || window || region))
     g_printerr (ignore_error, "clipboard");
-  if (delay && !(fullscreen || window || region))
+  if (delay && !(fullscreen || window || region || snip))
     g_printerr (ignore_error, "delay");
-  if (mouse && !(fullscreen || window || region))
+  if (mouse && !(fullscreen || window || region || snip))
     g_printerr (ignore_error, "mouse");
 
   /* Warn when dependent option is not present */
@@ -236,6 +248,36 @@ int main (int argc, char **argv)
 
       return EXIT_SUCCESS;
     }
+
+#ifdef ENABLE_SNIPING
+  if (snip)
+    {
+      GdkRectangle area;
+      GdkPixbuf *image;
+
+      /* pressing the key again stops a recording */
+      if (screenshooter_record_stop_running ())
+        return EXIT_SUCCESS;
+
+      image = screenshooter_snip_run (delay, mouse, &area);
+
+      if (image == NULL && area.width > 0)
+        screenshooter_record_run (&area);
+
+      if (image != NULL)
+        {
+          gchar *path = screenshooter_snip_save (image);
+
+          if (path != NULL)
+            screenshooter_snip_notify (path);
+          g_free (path);
+          screenshooter_snip_clipboard (image);
+          g_object_unref (image);
+        }
+
+      return EXIT_SUCCESS;
+    }
+#endif
 
   sd = g_new0 (ScreenshotData, 1);
   sd->path_is_dir = TRUE;

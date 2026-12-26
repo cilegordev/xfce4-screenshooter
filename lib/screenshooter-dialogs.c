@@ -18,6 +18,9 @@
  */
 
 #include "screenshooter-dialogs.h"
+#ifdef ENABLE_SNIPING
+#include "screenshooter-snip.h"
+#endif
 #include "screenshooter-actions.h"
 #include "screenshooter-custom-actions.h"
 #include "screenshooter-format.h"
@@ -1480,6 +1483,58 @@ static GtkWidget
   gtk_container_set_border_width (GTK_CONTAINER (mbox), 12);
   gtk_box_pack_start (GTK_BOX (gtk_dialog_get_content_area (GTK_DIALOG (dlg))), mbox, TRUE, TRUE, 0);
 
+#ifdef ENABLE_SNIPING
+  /* Folder for the screenshots taken with --snip */
+  label = gtk_label_new (NULL);
+  {
+    gchar *markup = g_markup_printf_escaped ("<span weight=\"bold\">%s</span>",
+                                             _("Screenshot folder"));
+    gtk_label_set_markup (GTK_LABEL (label), markup);
+    g_free (markup);
+  }
+  gtk_widget_set_halign (label, GTK_ALIGN_START);
+  gtk_box_pack_start (GTK_BOX (mbox), label, FALSE, FALSE, 0);
+
+  {
+    gchar *dir = screenshooter_snip_get_dir ();
+    GtkWidget *chooser = gtk_file_chooser_button_new (_("Screenshot folder"),
+                                                      GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER);
+
+    g_mkdir_with_parents (dir, 0755);
+    gtk_file_chooser_set_filename (GTK_FILE_CHOOSER (chooser), dir);
+    gtk_widget_set_margin_start (chooser, 12);
+    gtk_widget_set_margin_end (chooser, 12);
+    gtk_box_pack_start (GTK_BOX (mbox), chooser, FALSE, FALSE, 0);
+    g_object_set_data (G_OBJECT (dlg), "snip-dir", chooser);
+    g_free (dir);
+  }
+
+  /* Folder for the screenshots recordings */
+  label = gtk_label_new (NULL);
+  {
+    gchar *markup = g_markup_printf_escaped ("<span weight=\"bold\">%s</span>",
+                                             _("Recording folder"));
+    gtk_label_set_markup (GTK_LABEL (label), markup);
+    g_free (markup);
+  }
+  gtk_widget_set_halign (label, GTK_ALIGN_START);
+  gtk_box_pack_start (GTK_BOX (mbox), label, FALSE, FALSE, 0);
+
+  {
+    gchar *dir = screenshooter_snip_get_record_dir ();
+    GtkWidget *chooser = gtk_file_chooser_button_new (_("Recording folder"),
+                                                      GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER);
+
+    g_mkdir_with_parents (dir, 0755);
+    gtk_file_chooser_set_filename (GTK_FILE_CHOOSER (chooser), dir);
+    gtk_widget_set_margin_start (chooser, 12);
+    gtk_widget_set_margin_end (chooser, 12);
+    gtk_box_pack_start (GTK_BOX (mbox), chooser, FALSE, FALSE, 0);
+    g_object_set_data (G_OBJECT (dlg), "record-dir", chooser);
+    g_free (dir);
+  }
+#endif
+
   /* Create custom actions label */
   label = gtk_label_new (NULL);
   gtk_label_set_markup (GTK_LABEL (label),
@@ -1634,6 +1689,24 @@ screenshooter_preference_dialog_run (GtkWidget *parent)
   dlg = screenshooter_preference_dialog_new (dialog_data, parent);
   gtk_dialog_run (GTK_DIALOG (dlg));
   screenshooter_custom_action_save (GTK_TREE_MODEL (dialog_data->liststore));
+#ifdef ENABLE_SNIPING
+  {
+    gchar *dir = gtk_file_chooser_get_filename (
+      GTK_FILE_CHOOSER (g_object_get_data (G_OBJECT (dlg), "snip-dir")));
+
+    if (dir != NULL)
+      screenshooter_snip_set_dir (dir);
+    g_free (dir);
+  }
+  {
+    gchar *dir = gtk_file_chooser_get_filename (
+      GTK_FILE_CHOOSER (g_object_get_data (G_OBJECT (dlg), "record-dir")));
+
+    if (dir != NULL)
+      screenshooter_snip_set_record_dir (dir);
+    g_free (dir);
+  }
+#endif
 
   gtk_widget_destroy (dlg);
   g_free (dialog_data);

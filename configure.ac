@@ -82,6 +82,21 @@ if test x"$ENABLE_X11" != x"yes"; then
 fi
 XDT_CHECK_OPTIONAL_PACKAGE([LIBXTST], [xtst], [libxtst_min_version], [libxtst], [Libxtst support])
 
+dnl Snipping Tool like capture and screen recording, off by default
+AC_ARG_ENABLE([sniping],
+              [AS_HELP_STRING([--enable-sniping],
+                              [Build the snipping toolbar and screen recorder (default: no)])],
+              [],
+              [enable_sniping=no])
+if test x"$enable_sniping" = x"yes"; then
+  if test x"$ENABLE_X11" != x"yes"; then
+    AC_MSG_ERROR([--enable-sniping needs X11 support])
+  fi
+  XDT_CHECK_PACKAGE([GSTREAMER], [gstreamer-1.0], [1.16.0])
+  AC_DEFINE([ENABLE_SNIPING], [1], [Define to build the snipping toolbar and screen recorder])
+fi
+AM_CONDITIONAL([ENABLE_SNIPING], [test x"$enable_sniping" = x"yes"])
+
 if test x"$ENABLE_WAYLAND" = x"yes"; then
   WLR_PROTOCOLS_PKGDATADIR=`$PKG_CONFIG --variable=pkgdatadir wlr-protocols 2>/dev/null || true`
   if test x"$WLR_PROTOCOLS_PKGDATADIR" = x""; then
@@ -134,6 +149,6 @@ echo ""
 echo "  * XFIXES support:                $XFIXES_FOUND"
 echo "  * Debugging support:             $enable_debug"
 echo "  * X11 Support:                   ${ENABLE_X11:-no}"
-echo "  * Wayland Support:               ${ENABLE_WAYLAND:-no}"
+echo "  * Sniping Support:               $enable_sniping"
 
 echo ""

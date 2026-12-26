@@ -430,3 +430,9 @@ msgid ""
 "copy it to the clipboard, open it using another application, or use your "
 "creativity with custom actions."
 msgstr "Le permite capturar la pantalla completa, la ventana activa o una región seleccionada. Puede configurar el retraso que transcurre antes de que se tome la captura de pantalla y la acción que se realizará con la captura de pantalla: guardarla en un archivo, copiarla al portapapeles, abrirla usando otra aplicación o usar su creatividad con acciones personalizadas."
+
+msgid "Screenshot taken"
+msgstr "Captura de pantalla tomada"
+
+msgid "View image"
+msgstr "Ver imagen"

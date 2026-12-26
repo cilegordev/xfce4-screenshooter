@@ -424,3 +424,9 @@ msgid ""
 "copy it to the clipboard, open it using another application, or use your "
 "creativity with custom actions."
 msgstr ""
+
+msgid "Screenshot taken"
+msgstr "Snimka zaslona snimljena"
+
+msgid "View image"
+msgstr "Pogledati sliku"

@@ -428,3 +428,9 @@ msgid ""
 "copy it to the clipboard, open it using another application, or use your "
 "creativity with custom actions."
 msgstr "Permette di catturare l'intero schermo, la finestra attiva o una parte selezionata. Si può impostare il ritardo di acquisizione e l'azione da compiere con l'istantanea: salvarla come file, copiarla negli appunti, aprirla con un'altra applicazione, oppure usare delle azioni personalizzate."
+
+msgid "Screenshot taken"
+msgstr "Screenshot acquisito"
+
+msgid "View image"
+msgstr "Guarda l'immagine"

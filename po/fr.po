@@ -431,3 +431,9 @@ msgid ""
 "copy it to the clipboard, open it using another application, or use your "
 "creativity with custom actions."
 msgstr "Permet de capturer l’écran entier, la fenêtre active ou une zone sélectionnée. Vous pouvez définir le délai qui s’écoule avant la capture d’écran et l’action qui sera effectuée avec la capture d’écran : l’enregistrer dans un fichier, la copier dans le presse-papiers, l’ouvrir dans une autre application ou faire preuve de créativité avec des actions personnalisées."
+
+msgid "Screenshot taken"
+msgstr "Capture d'écran prise"
+
+msgid "View image"
+msgstr "Voir l'image"

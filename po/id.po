@@ -426,3 +426,51 @@ msgid ""
 "copy it to the clipboard, open it using another application, or use your "
 "creativity with custom actions."
 msgstr ""
+
+msgid "Rectangle"
+msgstr "Segi empat"
+
+msgid "Window"
+msgstr "Jendela"
+
+msgid "Full screen"
+msgstr "Layar penuh"
+
+msgid "Show a Snipping Tool like toolbar and save and copy the result"
+msgstr "Tampilkan bilah alat tangkap layar dan simpan serta salin hasilnya"
+
+msgid "Screenshot folder"
+msgstr "Folder tangkapan layar"
+
+msgid "Screenshot taken"
+msgstr "Tangkapan layar diambil"
+
+msgid "View image"
+msgstr "Lihat gambar"
+
+msgid "Screen recording"
+msgstr "Rekaman layar"
+
+msgid "Start"
+msgstr "Mulai"
+
+msgid "Stop"
+msgstr "Berhenti"
+
+msgid "Microphone"
+msgstr "Mikrofon"
+
+msgid "System audio"
+msgstr "Suara sistem"
+
+msgid "Screen recording saved"
+msgstr "Rekaman layar disimpan"
+
+msgid "View video"
+msgstr "Lihat video"
+
+msgid "Screen recording failed"
+msgstr "Rekaman layar gagal"
+
+msgid "Recording folder"
+msgstr "Folder rekaman layar"

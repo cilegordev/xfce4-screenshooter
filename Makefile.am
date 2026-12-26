@@ -82,6 +82,12 @@ lib_libscreenshooter_la_SOURCES = \
 	lib/screenshooter-global.h \
 	lib/screenshooter-utils.c lib/screenshooter-utils.h
 
+if ENABLE_SNIPING
+lib_libscreenshooter_la_SOURCES += \
+	lib/screenshooter-snip.c lib/screenshooter-snip.h \
+	lib/screenshooter-record.c lib/screenshooter-record.h
+endif
+
 if ENABLE_X11
 lib_libscreenshooter_la_SOURCES += \
 	lib/screenshooter-capture-x11.c lib/screenshooter-capture-x11.h \
@@ -98,6 +104,7 @@ lib_libscreenshooter_la_CFLAGS = \
 	-I$(top_builddir)/lib \
 	@EXO_CFLAGS@ \
 	@GTK_CFLAGS@ \
+	@GSTREAMER_CFLAGS@ \
 	@GDK_CFLAGS@ \
 	@GDKX11_CFLAGS@ \
 	@GLIB_CFLAGS@ \
@@ -114,6 +121,7 @@ lib_libscreenshooter_la_LIBADD = \
 	-lm \
 	@EXO_LIBS@ \
 	@GTK_LIBS@ \
+	@GSTREAMER_LIBS@ \
 	@GDK_LIBS@ \
 	@GDKX11_LIBS@ \
 	@LIBXFCE4UTIL_LIBS@ \
@@ -158,6 +166,7 @@ src_xfce4_screenshooter_CFLAGS = \
 	-I$(top_builddir)/lib \
 	@EXO_CFLAGS@ \
 	@GTK_CFLAGS@ \
+	@GSTREAMER_CFLAGS@ \
 	@GDK_CFLAGS@ \
 	@GDKX11_CFLAGS@ \
 	@GLIB_CFLAGS@ \
@@ -171,6 +180,7 @@ src_xfce4_screenshooter_CFLAGS = \
 src_xfce4_screenshooter_LDFLAGS = \
 	@EXO_LIBS@ \
 	@GTK_LIBS@ \
+	@GSTREAMER_LIBS@ \
 	@GDK_LIBS@ \
 	@GDKX11_LIBS@ \
 	@GLIB_LIBS@ \
