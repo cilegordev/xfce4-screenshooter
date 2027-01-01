@@ -47,14 +47,21 @@ typedef struct
   const gchar *chain;      /* everything between the converter and the muxer */
 } Codec;
 
-/* H.264 gives MP4. It is used as soon as one of these plugins is installed. */
+/* MP4 video, H.264 first */
 static const Codec h264_codecs[] = {
   { "x264enc",     "x264enc tune=zerolatency speed-preset=veryfast pass=qual quantizer=23 ! h264parse" },
   { "openh264enc", "openh264enc complexity=low rate-control=bitrate bitrate=8000000 ! h264parse" },
   { "nvh264enc",   "nvh264enc ! h264parse" },
 };
 
-/* WebM fallback for systems without any H.264 encoder */
+/* MP4 without an H.264 encoder: VP9 if mp4mux takes it, otherwise MPEG-4 */
+static const Codec mp4_vp9 =
+  { "vp9enc", "vp9enc deadline=1 cpu-used=8 threads=4 row-mt=true target-bitrate=6000000 ! vp9parse" };
+
+static const Codec mp4_mpeg4 =
+  { "avenc_mpeg4", "avenc_mpeg4 bitrate=12000000" };
+
+/* WebM is the last resort */
 static const Codec vp_codecs[] = {
   { "vp8enc", "vp8enc deadline=1 cpu-used=8 threads=4 end-usage=vbr target-bitrate=8000000" },
   { "vp9enc", "vp9enc deadline=1 cpu-used=8 threads=4 row-mt=true target-bitrate=6000000" },
@@ -94,12 +101,45 @@ first_codec (const Codec *codecs, guint n)
 
 #define FIRST(list) first_codec (list, G_N_ELEMENTS (list))
 
+/* older mp4mux releases do not accept VP9 */
+static gboolean
+mp4mux_takes_vp9 (void)
+{
+  GstElementFactory *factory = gst_element_factory_find ("mp4mux");
+  GstCaps *caps;
+  gboolean result;
+
+  if (factory == NULL)
+    return FALSE;
+  caps = gst_caps_new_empty_simple ("video/x-vp9");
+  result = gst_element_factory_can_sink_any_caps (factory, caps);
+  gst_caps_unref (caps);
+  gst_object_unref (factory);
+  return result;
+}
+
+/* NULL when no MP4 recording is possible */
+static const Codec *
+mp4_video (void)
+{
+  const Codec *h264;
+
+  if (!have ("mp4mux"))
+    return NULL;
+  h264 = have ("h264parse") ? FIRST (h264_codecs) : NULL;
+  if (h264 != NULL)
+    return h264;
+  if (have (mp4_vp9.element) && have ("vp9parse") && mp4mux_takes_vp9 ())
+    return &mp4_vp9;
+  return have (mp4_mpeg4.element) ? &mp4_mpeg4 : NULL;
+}
+
 gboolean
 screenshooter_record_available (void)
 {
   return gst_init_check (NULL, NULL, NULL)
     && have ("ximagesrc")
-    && ((FIRST (h264_codecs) && have ("h264parse") && have ("mp4mux"))
+    && (mp4_video ()
         || (FIRST (vp_codecs) && have ("webmmux")));
 }
 
@@ -215,8 +255,8 @@ set_string (GstElement *pipeline, const gchar *name, const gchar *property, cons
 static GstElement *
 build_pipeline (Recorder *r, gboolean mic, gboolean sound, GError **error)
 {
-  const Codec *h264 = have ("h264parse") && have ("mp4mux") ? FIRST (h264_codecs) : NULL;
-  const Codec *video = h264 ? h264 : FIRST (vp_codecs);
+  const Codec *mp4 = mp4_video ();
+  const Codec *video = mp4 ? mp4 : FIRST (vp_codecs);
   const Codec *audio = NULL;
   GString *d;
   GstElement *pipeline;
@@ -224,13 +264,13 @@ build_pipeline (Recorder *r, gboolean mic, gboolean sound, GError **error)
   if (video == NULL)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
-                           "No H.264, VP8 or VP9 encoder found in GStreamer");
+                           "No H.264, VP9, MPEG-4 or VP8 encoder found in GStreamer");
       return NULL;
     }
 
   if (mic || sound)
     {
-      audio = h264 ? FIRST (mp4_audio) : FIRST (webm_audio);
+      audio = mp4 ? FIRST (mp4_audio) : FIRST (webm_audio);
       if (audio == NULL)
         {
           g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
@@ -247,7 +287,7 @@ build_pipeline (Recorder *r, gboolean mic, gboolean sound, GError **error)
     r->area.x, r->area.y,
     r->area.x + r->area.width - 1, r->area.y + r->area.height - 1,
     video->chain,
-    h264 ? "mp4mux name=mux faststart=true" : "webmmux name=mux");
+    mp4 ? "mp4mux name=mux faststart=true" : "webmmux name=mux");
   g_string_append (d, " ! filesink name=out");
 
   if (audio != NULL)
@@ -273,7 +313,7 @@ build_pipeline (Recorder *r, gboolean mic, gboolean sound, GError **error)
       return NULL;
     }
 
-  r->path = new_video_path (h264 ? "mp4" : "webm");
+  r->path = new_video_path (mp4 ? "mp4" : "webm");
   set_string (pipeline, "out", "location", r->path);
   if (sound)
     {
